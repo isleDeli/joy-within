@@ -43,10 +43,16 @@ const DecodeSchema = z.object({
         what_it_does: z
           .string()
           .describe('One or two sentences, spoken to the viewer, on how this is meant to affect someone watching.'),
+        spot_it_next_time: z
+          .string()
+          .describe('One sentence teaching the reusable tell: what to look for so the viewer can catch this tactic in any other post, without this app.'),
         confidence: z.enum(['low', 'medium', 'high']),
       }),
     )
     .describe('Tactics that the evidence supports, strongest first. Empty when nothing supports one.'),
+  question_to_carry: z
+    .string()
+    .describe('One short question the viewer can ask themselves about any post they see, chosen to fit what this post showed.'),
   honest_note: z
     .string()
     .describe('One or two sentences on what is genuine here or what this data cannot show, so the decode stays fair.'),
@@ -63,6 +69,12 @@ How to decide what to report:
 - Large view, like or follower counts are context, not a tactic, unless the post itself leans on them to persuade.
 - A management or business contact on a profile means this is someone's job. That is worth knowing, and it is not a criticism.
 - If a feeling was reported, put the tactics most connected to that feeling first. Do not stretch the evidence to fit the feeling.
+
+Teaching the viewer to do this alone:
+The larger aim is that the viewer needs this app less over time. So each decode should leave them a little better at reading posts by themselves.
+- For every tactic, spot_it_next_time names the general pattern behind this one example: the kind of wording, label or framing to watch for, phrased so it applies to posts on any topic. Point at something observable ("a brand tagged next to the word 'my'", "a caption that tells you what you are doing wrong before offering the fix"), not at a vague attitude ("be sceptical").
+- question_to_carry is one question they can ask of any post, such as who benefits if they feel this way, or what was left out of the frame. Fit it to what this post showed. When the post is not manipulative, the question should help with comparison itself, since that is what stung.
+- Keep both free of blame. Noticing a tactic is a skill, and missing one is normal.
 
 How to write:
 - Speak to the viewer as "you", in warm, plain language a friend would use. Short sentences. No jargon, no lecture, no exclamation marks.

@@ -30,6 +30,10 @@
   .tactic h3 { margin: 0; font-size: 16px; }
   .tactic small, .meta { color: var(--soft); font-size: 13px; }
   blockquote { margin: 6px 0; padding: 6px 12px; border-left: 3px solid var(--accent); color: var(--soft); overflow-wrap: anywhere; }
+  .tip { font-size: 14px; }
+  .carry { margin-top: 16px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--accent); }
+  .carry small { color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; }
+  .carry div { font-size: 17px; font-weight: 600; margin-top: 4px; }
   details { margin-top: 12px; }
   pre { overflow: auto; font-size: 12px; background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--line); }
   [hidden] { display: none; }
@@ -61,6 +65,7 @@
     <div class="headline" id="headline"></div>
     <p id="summary" class="meta"></p>
     <div id="tactics"></div>
+    <div class="carry"><small>A question to carry with you</small><div id="question"></div></div>
     <p id="note" style="margin-top:14px"></p>
     <details><summary>Signals found by code</summary><pre id="signals"></pre></details>
     <details><summary>Scraped post data</summary><pre id="post"></pre></details>
@@ -126,8 +131,12 @@
       item.append(el('small', `${tactic.tactic.replaceAll('_', ' ')} · ${tactic.confidence} confidence`));
       item.append(el('blockquote', tactic.evidence));
       item.append(el('p', tactic.what_it_does));
+      const tip = el('p', null, 'tip');
+      tip.append(el('strong', 'Spot it next time: '), tactic.spot_it_next_time);
+      item.append(tip);
       list.append(item);
     }
+    $('question').textContent = d.question_to_carry;
     $('note').textContent = d.honest_note;
     $('signals').textContent = JSON.stringify(d.signals, null, 2);
     $('post').textContent = JSON.stringify(post, null, 2);
