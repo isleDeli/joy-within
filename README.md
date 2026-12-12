@@ -6,7 +6,7 @@ Joy Within is a hackathon project: a web app for young adults that connects medi
 
 ## How it works
 
-1. **Paste** a TikTok link and tap how the post made you feel.
+1. **Paste** a TikTok or YouTube link and tap how the post made you feel.
 2. **Ground:** a 10 to 15 second pause to settle your body before any analysis.
 3. **See it:** the app explains what the post is doing, such as a paid ad, engagement bait, or a highlight reel.
 4. **Turn inward:** a short self-compassion reframe matched to the feeling, read while humming softly on the exhale.

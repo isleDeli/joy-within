@@ -23,7 +23,7 @@ Joy Within is for young adults aged 18 to 25 who scroll a lot and compare themse
 
 The app has six steps: a short grounding pause, then three beats: see it, turn inward, devote. The body is settled first, because a reframe is hard to take in while someone is still upset by the post.
 
-1. **Paste.** The user pastes a TikTok link and taps how the post made them feel: not pretty enough, not rich enough, behind in life, or left out.
+1. **Paste.** The user pastes a TikTok or YouTube link, the app picks the matching scraper, and the user taps how the post made them feel: not pretty enough, not rich enough, behind in life, or left out.
 2. **Ground.** Before any analysis, a 10 to 15 second somatic reset invites the user to put the phone down or place a hand over their heart. The scrape starts in the background during this pause.
 3. **See it.** Apify scrapes the post, and an AI explains in plain language what is going on in it. While this finishes loading (a scrape took 10 to 14 seconds in tests), a slow wave moves across the screen at about 3 cm per second, and the user is invited to stroke their forearm at the same pace.
 4. **Turn inward.** The app shows a short self-compassion reframe matched to the feeling, paired with a 5-second anchor: humming softly on the exhale while reading it. It never tells them the feeling is wrong.
@@ -96,12 +96,12 @@ Joy Within is a single web page backed by one scrape and one AI call.
 
 ## Three-hour build
 
-The build covers TikTok only and the five-step flow, in four blocks.
+The build covers TikTok and YouTube links and the six-step flow, in four blocks.
 
 | Time | What gets built |
 | --- | --- |
 | 0:00 to 0:30 | The page: paste-a-link box, feeling picker and empty result cards |
-| 0:30 to 1:30 | Apify scrape, then the AI analysis returning three or four findings |
+| 0:30 to 1:30 | Apify scrape for TikTok and YouTube links, then the AI analysis returning three or four findings |
 | 1:30 to 2:15 | Reframe and ritual cards, using the founder-written content |
 | 2:15 to 3:00 | "My rituals" list, three cached example posts, polish and demo practice |
 
@@ -131,16 +131,16 @@ The demo runs about 60 seconds and uses a cached example post.
 
 These are outside the three-hour build and belong on a "what's next" slide.
 
-- **Share menu.** Send a post to Joy Within straight from the TikTok share button, so it is one tap from any post.
+- **Share menu.** Send a post to Joy Within straight from the TikTok or YouTube share button, so it is one tap from any post.
 - **Browser extension.** Flag posts as you scroll on desktop.
-- **More platforms.** YouTube, whose scraper is already tested, and Instagram.
+- **More platforms.** Instagram.
 - **Accounts and reminders.** Ritual history across devices and gentle daily prompts.
 - **MCP server.** A single tool that takes a post link and a feeling and returns the decode and a ritual. Worth building only if the hackathon rewards it.
 
 ## Open questions
 
 - [ ] Does the app use the word "devotee", or only "rituals"?
-- [ ] Is TikTok the right platform to start with, or YouTube, where the free transcript gives the decode more to work with?
+- [ ] Do the three cached demo posts come from TikTok, YouTube, or both?
 - [ ] Are the four feelings the right set: not pretty enough, not rich enough, behind in life, left out?
 - [ ] Does the hackathon have an MCP track or sponsor prize?
 - [ ] Is the name Joy Within already used by another app?
