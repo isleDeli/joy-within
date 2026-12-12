@@ -21,13 +21,20 @@ Joy Within is for young adults aged 18 to 25 who scroll a lot and compare themse
 
 ## User flow
 
-The app has five steps, built around three beats: see it, turn inward, devote.
+The app has six steps: a short grounding pause, then three beats: see it, turn inward, devote. The body is settled first, because a reframe is hard to take in while someone is still upset by the post.
 
 1. **Paste.** The user pastes a TikTok link and taps how the post made them feel: not pretty enough, not rich enough, behind in life, or left out.
-2. **See it.** Apify scrapes the post, and an AI explains in plain language what is going on in it.
-3. **Turn inward.** The app shows a short self-compassion reframe matched to the feeling. It never tells them the feeling is wrong.
-4. **Devote.** The app offers one ritual that takes under two minutes, tied to that feeling. They can tap to keep it.
-5. **My rituals.** Kept rituals sit in a simple list with a count of days practised.
+2. **Ground.** Before any analysis, a 10 to 15 second somatic reset invites the user to put the phone down or place a hand over their heart.
+3. **See it.** Apify scrapes the post, and an AI explains in plain language what is going on in it. While this loads (3 to 6 seconds), a slow wave moves across the screen at about 3 cm per second, and the user is invited to stroke their forearm at the same pace.
+4. **Turn inward.** The app shows a short self-compassion reframe matched to the feeling, paired with a 5-second anchor: humming softly on the exhale while reading it. It never tells them the feeling is wrong.
+5. **Devote.** The app offers one ritual under two minutes, tied to the feeling and built on soothing touch, breath and warmth instead of generic wellness tasks. They can tap to keep it.
+    - Not pretty enough: slow strokes of the face and neck while looking in a mirror.
+    - Behind in life: breathing in for 4 and out for 8 with a hand over the heart.
+    - Left out: a self-hug with warmth, such as holding a warm cup or a wrap.
+    - Not rich enough: ritual still to be written.
+6. **My rituals.** Kept rituals sit in a simple list with a running total, shown as "14 moments of self-devotion". The total never resets, so a missed day is not punished the way a broken streak would be.
+
+**Research basis.** The grounding, touch and counting choices draw on the founder's reading: Kerstin Uvnäs-Moberg on oxytocin and stress, Löken et al. on slow stroking touch at 1 to 10 cm per second, Ruth Feldman on bio-behavioural synchrony, and Verónica's somatic framework on pleasure and shame. These sources inform the design; the app itself has not been tested.
 
 ## Decode signals
 
@@ -48,7 +55,7 @@ The reframes and rituals are written by the founder, not generated. The AI picks
 - **Amount to write:** four or five reframes and four or five rituals for each of the four feelings.
 - **Reframe:** a few sentences of self-compassion. It accepts that the user may not like what they see right now, and offers kindness anyway.
 - **Ritual:** one small action under two minutes that can be repeated daily.
-- **Keeping a ritual:** a tap adds it to "My rituals", stored in the browser, with a count of days practised.
+- **Keeping a ritual:** a tap adds it to "My rituals", stored in the browser, with a running total of moments of self-devotion.
 
 Example ritual for "not pretty enough" after a filtered beauty post: "Tonight, when you wash your face, name one thing your body did for you today."
 
@@ -76,7 +83,7 @@ Joy Within is a single web page backed by one scrape and one AI call.
 | Front end | One web page (Next.js or plain HTML) | Paste box, feeling picker, three result cards, "My rituals" list |
 | Scraping | An Apify TikTok scraper Actor | The specific Actor is still to be chosen and tested |
 | Analysis | One Claude call returning structured output | Input: scraped post and chosen feeling. Output: findings, one reframe, one ritual |
-| Storage | Browser local storage | Kept rituals and days practised; no accounts |
+| Storage | Browser local storage | Kept rituals and the running total; no accounts |
 | Fallback | Three cached example posts as buttons | The demo works even if a live scrape fails |
 
 ## Three-hour build
