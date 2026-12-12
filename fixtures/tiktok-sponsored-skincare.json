@@ -1,0 +1,26 @@
+{
+  "id": "tiktok-sponsored-skincare",
+  "label": "Sponsored skincare routine (TikTok)",
+  "platform": "tiktok",
+  "scrapedAt": "2026-12-12",
+  "raw": {
+    "id": "7665361419294018848",
+    "text": "Anzeige* Meine Skincare Routine 😍@anua_global #skincareroutine #skincare #pdrn #gesichtsspray ",
+    "isAd": false,
+    "isSponsored": true,
+    "hasTikTokShopProduct": false,
+    "isAiGenerated": false,
+    "webVideoUrl": "https://www.tiktok.com/@godiaxenia/video/7665361419294018848",
+    "playCount": 124500,
+    "diggCount": 5177,
+    "authorMeta": {
+      "name": "godiaxenia",
+      "fans": 398100,
+      "verified": false,
+      "signature": "daily beauty & yapp content 🌸💞\n💌: management contact listed"
+    },
+    "hashtags": [{ "name": "skincareroutine" }, { "name": "skincare" }, { "name": "pdrn" }, { "name": "gesichtsspray" }],
+    "effectStickers": [{ "ID": "308867", "name": "Green Screen" }],
+    "mentions": ["@anua_global"]
+  }
+}

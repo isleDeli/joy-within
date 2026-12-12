@@ -1,0 +1,35 @@
+{
+  "id": "youtube-product-tutorial",
+  "label": "Product tutorial from the company that sells it (YouTube)",
+  "platform": "youtube",
+  "scrapedAt": "2026-12-12",
+  "raw": {
+    "title": "How to extract data from YouTube with YouTube Scraper",
+    "id": "xObhZ0Ga7EQ",
+    "url": "https://www.youtube.com/watch?v=xObhZ0Ga7EQ",
+    "viewCount": 10138,
+    "date": "2022-03-15T10:46:41.000Z",
+    "likes": 76,
+    "channelName": "Apify",
+    "channelUsername": "Apify",
+    "numberOfSubscribers": 48100,
+    "duration": "00:02:54",
+    "commentsCount": 14,
+    "text": "🚀  Try YouTube Scraper (Youtube Channel Crawler) for free:  https://apify.it/3TaYn3a\n\nUsing this YouTube scraper, you can extract data from keyword search results, scrape detailed data on videos such as likes, channels, and download captions or comments.\n\nUnlike with the official YouTube API, with this YouTube scraper, you can scrape unlimited results without the need to log in.\n\n#webscraping #youtube #youtubedata #youtubescraper",
+    "descriptionLinks": [
+      { "url": "https://apify.it/3TaYn3a", "text": "https://apify.it/3TaYn3a" },
+      { "url": "https://discord.com/invite/jyEM2PRvMU", "text": "  / discord  " },
+      { "url": "https://www.youtube.com/watch?v=xObhZ0Ga7EQ&t=29s", "text": "0:29" },
+      { "url": "https://www.youtube.com/hashtag/webscraping", "text": "#webscraping" }
+    ],
+    "subtitles": [
+      {
+        "type": "user_generated",
+        "language": "en",
+        "plaintext": "Hi, welcome to Apify, your one-stop-shop for\nweb scraping and automation.\nWhy would anyone want to scrape YouTube?\nWith over 2 billion logged-in users every\nmonth uploading more than 500 hours of content\nper minute, scraping YouTube is a great way\nto collect data for all kinds of research,\nidentify and follow emerging trends, and even\npredict new ones.\nSo, keep watching if you want to know how\nto extract useful data from YouTube at scale.\nNow just click on “Try for Free” to get\nstarted.\nThere is no credit card required and you get\n5 dollars of credit every month.\nIf you enjoyed this tutorial, don’t forget\nto like and subscribe, and check out our other\ntutorials."
+      }
+    ],
+    "hashtags": ["#webscraping", "#youtube", "#youtubedata"],
+    "isPaidContent": false
+  }
+}

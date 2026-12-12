@@ -15,7 +15,47 @@ Joy Within is a hackathon project: a web app for young adults that connects medi
 
 ## Status
 
-Design stage. No app code yet.
+The backend works: it scrapes a TikTok or YouTube link and decodes the post. There is no front end yet, and the reframe and ritual steps are not built.
+
+## Run the backend
+
+Needs Node 24 or later.
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env
+```
+
+Fill in `APIFY_TOKEN` and `ANTHROPIC_API_KEY` in `.env`, then:
+
+```bash
+npm start
+```
+
+| Request | What it does |
+| --- | --- |
+| `GET /api/health` | Says whether the two keys are set |
+| `GET /api/examples` | Lists the cached example posts |
+| `GET /api/feelings` | Lists the feelings a user can pick |
+| `POST /api/decode` | Body `{ "url": "<TikTok or YouTube link>", "feeling": "not_pretty_enough" }` or `{ "exampleId": "tiktok-sponsored-skincare" }`. Returns the post and its decode. `feeling` is optional. |
+
+To try it from the terminal:
+
+```bash
+npm run decode -- tiktok-sponsored-skincare not_pretty_enough
+```
+
+Replace the example id with a real link to scrape live. Add `--scrape-only` to see the scraped post and detected signals without calling Claude. Run the tests with `npm test`.
+
+### How the decode works
+
+1. `src/scrape.js` picks the Apify Actor from the link and runs it.
+2. `src/normalize.js` turns the result into one post shape for both platforms.
+3. `src/signals.js` reads facts straight off the post: sponsorship labels, disclosure tags, discount codes, urgency wording, engagement bait, beauty effects.
+4. `src/decode.js` sends the post and those signals to Claude, which returns the tactics it can back with quoted evidence. A post with nothing manipulative in it gets an honest "nothing here" result.
 
 ## Documents
 

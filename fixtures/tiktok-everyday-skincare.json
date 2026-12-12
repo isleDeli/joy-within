@@ -1,0 +1,26 @@
+{
+  "id": "tiktok-everyday-skincare",
+  "label": "Everyday morning skincare, not sponsored (TikTok)",
+  "platform": "tiktok",
+  "scrapedAt": "2026-12-12",
+  "raw": {
+    "id": "7695398844019772704",
+    "text": "Basic Morning Skincare Routine🧴 \n\n#skincare #morningskincareroutine #routine #glow #skincaretips ",
+    "isAd": false,
+    "isSponsored": false,
+    "hasTikTokShopProduct": false,
+    "isAiGenerated": false,
+    "webVideoUrl": "https://www.tiktok.com/@chiilani/video/7695398844019772704",
+    "playCount": 141800,
+    "diggCount": 11700,
+    "authorMeta": {
+      "name": "chiilani",
+      "fans": 66400,
+      "verified": false,
+      "signature": "skincare & wellness🫧\nagency contact listed"
+    },
+    "hashtags": [{ "name": "skincare" }, { "name": "morningskincareroutine" }, { "name": "routine" }, { "name": "glow" }, { "name": "skincaretips" }],
+    "effectStickers": [{ "ID": "308867", "name": "Green Screen" }],
+    "mentions": []
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "joy-within",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Paste a post that made you feel bad; see how it was built, then be kinder to yourself.",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "decode": "node --env-file-if-exists=.env scripts/decode-cli.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "apify-client": "^3.0.0",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  }
+}
