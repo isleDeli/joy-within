@@ -24,8 +24,8 @@ Joy Within is for young adults aged 18 to 25 who scroll a lot and compare themse
 The app has six steps: a short grounding pause, then three beats: see it, turn inward, devote. The body is settled first, because a reframe is hard to take in while someone is still upset by the post.
 
 1. **Paste.** The user pastes a TikTok link and taps how the post made them feel: not pretty enough, not rich enough, behind in life, or left out.
-2. **Ground.** Before any analysis, a 10 to 15 second somatic reset invites the user to put the phone down or place a hand over their heart.
-3. **See it.** Apify scrapes the post, and an AI explains in plain language what is going on in it. While this loads (3 to 6 seconds), a slow wave moves across the screen at about 3 cm per second, and the user is invited to stroke their forearm at the same pace.
+2. **Ground.** Before any analysis, a 10 to 15 second somatic reset invites the user to put the phone down or place a hand over their heart. The scrape starts in the background during this pause.
+3. **See it.** Apify scrapes the post, and an AI explains in plain language what is going on in it. While this finishes loading (a scrape took 10 to 14 seconds in tests), a slow wave moves across the screen at about 3 cm per second, and the user is invited to stroke their forearm at the same pace.
 4. **Turn inward.** The app shows a short self-compassion reframe matched to the feeling, paired with a 5-second anchor: humming softly on the exhale while reading it. It never tells them the feeling is wrong.
 5. **Devote.** The app offers one ritual under two minutes, tied to the feeling and built on soothing touch, breath and warmth instead of generic wellness tasks. They can tap to keep it.
     - Not pretty enough: slow strokes of the face and neck while looking in a mirror.
@@ -47,6 +47,14 @@ The "see it" step shows three or four findings drawn from the scraped post.
 | Highlight reel | The account's recent posts all showing peak moments | "You're seeing their best 1%, compared with your 100%." |
 | Emotional hooks | Scarcity, urgency, before-and-after framing | "This is built to make you feel behind." |
 | Beauty editing cues | Filter or effect tags, beauty hashtags | "This look may not exist offline." |
+
+**What the scrapers return.** Tests on 12 December 2026 showed which signals a single post can support.
+
+- **Paid or sponsored:** TikTok returns `isSponsored`, `isAd`, `hasTikTokShopProduct` and brand mentions; a paid skincare post was flagged correctly. YouTube returns `isPaidContent` and every link in the description.
+- **Engagement bait and emotional hooks:** TikTok returns the caption and hashtags. YouTube returns the title, description and a free transcript, so it gives the AI more to read.
+- **Beauty editing cues:** TikTok returns `effectStickers` and `isAiGenerated`. YouTube has no equivalent.
+- **Highlight reel:** not available from one post. It needs a second scrape of the creator's profile, which doubles the wait, so it is outside the three-hour build.
+- **Spoken words on TikTok:** only available when the video has subtitles. AI transcription costs $0.048 per minute and stays off.
 
 ## Reframes and rituals
 
@@ -81,7 +89,7 @@ Joy Within is a single web page backed by one scrape and one AI call.
 | Part | Choice | Notes |
 | --- | --- | --- |
 | Front end | One web page (Next.js or plain HTML) | Paste box, feeling picker, three result cards, "My rituals" list |
-| Scraping | An Apify TikTok scraper Actor | The specific Actor is still to be chosen and tested |
+| Scraping | Apify Actors: [clockworks/tiktok-video-scraper](https://apify.com/clockworks/tiktok-video-scraper) for TikTok, [streamers/youtube-scraper](https://apify.com/streamers/youtube-scraper) for YouTube | Both tested on 12 December 2026 with one post each: about 13 seconds per post, $0.003 (TikTok) and $0.004 (YouTube) on the free plan |
 | Analysis | One Claude call returning structured output | Input: scraped post and chosen feeling. Output: findings, one reframe, one ritual |
 | Storage | Browser local storage | Kept rituals and the running total; no accounts |
 | Fallback | Three cached example posts as buttons | The demo works even if a live scrape fails |
@@ -125,14 +133,14 @@ These are outside the three-hour build and belong on a "what's next" slide.
 
 - **Share menu.** Send a post to Joy Within straight from the TikTok share button, so it is one tap from any post.
 - **Browser extension.** Flag posts as you scroll on desktop.
-- **More platforms.** YouTube and Instagram.
+- **More platforms.** YouTube, whose scraper is already tested, and Instagram.
 - **Accounts and reminders.** Ritual history across devices and gentle daily prompts.
 - **MCP server.** A single tool that takes a post link and a feeling and returns the decode and a ritual. Worth building only if the hackathon rewards it.
 
 ## Open questions
 
 - [ ] Does the app use the word "devotee", or only "rituals"?
-- [ ] Is TikTok the right platform to start with, and which Apify Actor scrapes it reliably?
+- [ ] Is TikTok the right platform to start with, or YouTube, where the free transcript gives the decode more to work with?
 - [ ] Are the four feelings the right set: not pretty enough, not rich enough, behind in life, left out?
 - [ ] Does the hackathon have an MCP track or sponsor prize?
 - [ ] Is the name Joy Within already used by another app?

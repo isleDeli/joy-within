@@ -24,6 +24,6 @@ Design stage. No app code yet.
 ## Planned stack
 
 - One web page (Next.js or plain HTML)
-- Apify for scraping the post
+- Apify for scraping the post: `clockworks/tiktok-video-scraper` for TikTok and `streamers/youtube-scraper` for YouTube, both tested
 - Claude for the analysis
 - Browser local storage for kept rituals
