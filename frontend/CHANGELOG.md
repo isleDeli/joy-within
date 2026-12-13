@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.1: decode a post
+- New "Decode a post" section (sidebar, plus a paste box at the top of Today): paste a TikTok or YouTube link and see the breakdown from the real backend (`POST /api/decode`): headline, how engineered it is, what it plays on, each tactic with its quoted evidence, and a fairness note.
+- A grounding pause with the 3 cm a second glow while the post loads.
+- Then three guided steps: how it feels (feeling words, own words, strength), what it says about you (old story and a kinder truth), and a journal entry with prompts.
+- Saved as a new `decode` journal entry; the Journal gets a Decodes filter, and Progress counts their old stories.
+- Saved example posts from `GET /api/examples` (Express only; on Netlify a labelled sample takes their place). When no decode endpoint exists at all, a labelled sample breakdown keeps the demo working; a timeout shows a real error instead.
+
 ## v3: the app
 - Split into a landing page and a real web app with a dashboard (Today, Find a ritual, Journal, Progress, Settings).
 - Guest setup in three taps, with no login wall and no Continue buttons: tap an option or type and press Enter.
