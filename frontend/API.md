@@ -36,7 +36,7 @@ type Profile = {
   startedAt: number;            // ms since epoch; day 1 of the 60 days
 };
 
-type Entry = ResetEntry | JoyEntry | NoteEntry | RitualEntry;
+type Entry = ResetEntry | DecodeEntry | JoyEntry | NoteEntry | RitualEntry;
 
 type ResetEntry = {
   id: string;
@@ -51,6 +51,27 @@ type ResetEntry = {
                                 // "Behind in life" | "Left out" | ""
   postUrl: string | null;       // optional link pasted at step 1
   findings: Finding[] | null;   // copied from /decode when a link was given
+};
+
+type DecodeEntry = {
+  id: string;
+  type: "decode";               // saved from the "Decode a post" flow
+  t: number;
+  postUrl: string | null;
+  platform: "tiktok" | "youtube" | null;
+  source: "live" | "example" | "sample" | null;
+  feeling: string;              // one of the four feelings, or ""
+  headline: string;             // decode.headline
+  level: "none" | "low" | "medium" | "high" | null;  // decode.manipulation_level
+  findings: Finding[];          // one per decode.tactics item
+  question: string;             // decode.question_to_carry, may be ""
+  feelWords: string[];          // feeling words the user tapped
+  feelText: string;             // how it feels, in their words, may be ""
+  intensity: number;            // 1–10
+  story: string;                // the old story it woke up
+  truth: string;                // the kinder belief, may be ""
+  text: string;                 // the journal entry, may be ""
+  prompt: string | null;        // journal prompt used, if any
 };
 
 type JoyEntry = {
@@ -92,7 +113,8 @@ type Decode = {
                                 // four the app shows, preselected at step 4
 };
 
-type Finding = { kind: string; text: string };
+type Finding = { kind: string; text: string; evidence?: string; spot?: string };
+// evidence: the words quoted from the post; spot: the "spot it next time" tip
 // kind examples: "Paid or sponsored", "Engagement bait", "Highlight reel",
 // "Emotional hook", "Beauty editing"
 ```
@@ -102,6 +124,16 @@ type Finding = { kind: string; text: string };
 At step 1 the user can paste a TikTok link and pick a feeling. The app calls `/decode` in the background while they do steps 2 and 3 (about 100 seconds), and shows the findings at step 4, above "What old story did that post wake up?". If the call fails, the app shows a gentle "Couldn't read this post" note and the reset carries on. So the scrape plus the model call can take up to a minute without hurting the flow.
 
 Suggested pipeline: an Apify TikTok scraper Actor fetches caption, hashtags, brand tags and the account's recent posts, then one Claude call with structured output returns `findings` (plain language, no blame on the creator) and an optional `story`.
+
+## How "Decode a post" uses the backend
+
+The "Decode a post" section talks to the backend in this repo (`src/server.js`) as it is, not through `/decode` above:
+
+- `POST /api/decode` with `{ url, feeling }` or `{ exampleId, feeling }`, where `feeling` is `not_pretty_enough`, `not_rich_enough`, `behind_in_life`, `left_out` or `null`. The app renders `decode.headline`, `post_summary`, `manipulation_level`, `tactics` (with `evidence` and `spot_it_next_time`), `question_to_carry` and `honest_note`, and also shows `decode.themes` (an array of strings) if the backend ever adds it.
+- `GET /api/examples` for the "No link handy?" list.
+- An error response's `{ error }` text is shown under the link box.
+- It uses `API_BASE`, like `DECODE_URL`, so empty means the same site: the backend serves the frontend (`npm start`). A backend on another domain needs CORS for the app's origin.
+- If nothing answers with JSON (the page is opened as a file, or hosted with no backend), the app shows a sample breakdown labelled as a sample.
 
 ## How `/ritual` is used
 
