@@ -1,9 +1,10 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { decodePost, DecodeError, FEELINGS } from './decode.js';
+import { decodePost, FEELINGS } from './decode.js';
 import { getExample, listExamples } from './examples.js';
-import { scrapePost, ScrapeError } from './scrape.js';
+import { handleDecode } from './handle-decode.js';
+import { scrapePost } from './scrape.js';
 
 export function createApp({ scrape = scrapePost, decode = decodePost } = {}) {
   const app = express();
@@ -32,46 +33,8 @@ export function createApp({ scrape = scrapePost, decode = decodePost } = {}) {
   // Body: { url } for a live post or { exampleId } for a cached one, plus an
   // optional { feeling }. Returns the normalised post and its decode.
   app.post('/api/decode', async (req, res) => {
-    const { url, exampleId, feeling = null } = req.body ?? {};
-
-    if (feeling !== null && !Object.hasOwn(FEELINGS, feeling)) {
-      return res.status(400).json({ error: `Unknown feeling. Use one of: ${Object.keys(FEELINGS).join(', ')}.` });
-    }
-    if (!url && !exampleId) {
-      return res.status(400).json({ error: 'Send a "url" to a TikTok or YouTube post, or an "exampleId".' });
-    }
-
-    try {
-      const started = Date.now();
-      let post;
-      let source;
-      if (exampleId) {
-        const example = await getExample(String(exampleId));
-        if (!example) return res.status(404).json({ error: 'No example post with that id.' });
-        post = example.post;
-        source = 'example';
-      } else {
-        post = await scrape(String(url));
-        source = 'live';
-      }
-      const scrapedAt = Date.now();
-
-      const decoded = await decode(post, { feeling });
-      res.json({
-        source,
-        feeling,
-        post,
-        decode: decoded,
-        timings: { scrapeMs: scrapedAt - started, decodeMs: Date.now() - scrapedAt },
-      });
-    } catch (error) {
-      if (error instanceof ScrapeError || error instanceof DecodeError) {
-        if (error.status >= 500) console.error(error.name, error.message, error.cause ?? '');
-        return res.status(error.status).json({ error: error.message });
-      }
-      console.error(error);
-      res.status(500).json({ error: 'Something went wrong. Try again.' });
-    }
+    const { status, body } = await handleDecode(req.body, { scrape, decode, getExample });
+    res.status(status).json(body);
   });
 
   return app;

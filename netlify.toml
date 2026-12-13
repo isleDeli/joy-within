@@ -1,0 +1,13 @@
+# Netlify serves the pages in frontend/ and runs the decode as a function
+# (netlify/functions/decode.mjs). There is no build step.
+# Set APIFY_TOKEN and ANTHROPIC_API_KEY in the site's environment variables.
+[build]
+  publish = "frontend"
+  command = "echo 'No build step'"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
