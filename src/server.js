@@ -8,8 +8,10 @@ import { scrapePost, ScrapeError } from './scrape.js';
 export function createApp({ scrape = scrapePost, decode = decodePost } = {}) {
   const app = express();
   app.use(express.json({ limit: '10kb' }));
-  // A plain test page for trying the API in a browser.
-  app.use(express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public')));
+  // The landing page and web app at /, and a plain page for testing the API at /dev.
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+  app.use(express.static(path.join(root, 'frontend')));
+  app.use('/dev', express.static(path.join(root, 'public')));
 
   app.get('/api/health', (_req, res) => {
     res.json({

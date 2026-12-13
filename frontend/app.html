@@ -192,6 +192,10 @@ main{padding:clamp(24px,4vw,56px) clamp(18px,4vw,56px) 140px;max-width:1180px;wi
 .finds{display:grid;gap:8px}
 .finds div{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.9);color:var(--night);font-size:14px;line-height:1.4}
 .finds b{display:block;font-weight:500;font-size:13px;color:#9a5a1e}
+.finds q{display:block;quotes:none;margin:4px 0 6px;padding-left:10px;border-left:2px solid #e0a56a;color:#6b5a4c;font-size:13px;overflow-wrap:anywhere}
+.finds i{display:block;margin-top:6px;font-style:normal;font-size:13px;color:#6b5a4c}
+.finds .dhead{font-size:16px;font-weight:500}
+.finds .carry{border:1px solid #e0a56a;font-size:16px;font-weight:500}
 .quote{border-radius:22px;padding:20px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font:400 24px/1.3 "Instrument Serif",serif;font-style:italic}
 .big{font:400 72px/1 "Instrument Serif",serif;color:var(--peach)}
 .res{display:grid;gap:10px}
@@ -286,6 +290,12 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
    Set it to the backend URL and the same calls go over HTTP. See API.md.
    ===================================================================== */
 const API_BASE='';
+/* The post decode has its own switch, so the real scrape and decode can run
+   while everything else stays in this browser. When this page is served by the
+   Joy Within backend (npm start), it calls /api/decode on the same origin.
+   Opened straight from a file, it shows a sample instead. */
+const DECODE_URL=location.protocol==='file:'?'':API_BASE+'/api/decode';
+const FEELING_STORY={'Not pretty enough':'I’m not enough','Not rich enough':'Everyone has more than me','Behind in life':'I’m falling behind','Left out':'I’m on the outside'};
 const LS='joywithin.app.v3';
 const local={
   read(){try{return JSON.parse(localStorage.getItem(LS))||{profile:null,entries:[]}}catch(e){return {profile:null,entries:[]}}},
@@ -301,13 +311,26 @@ async function http(method,path,body){
   return r.status===204?null:r.json();
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const findHtml=f=>`<div><b>${esc(f.kind)}</b>${f.evidence?`<q>${esc(f.evidence)}</q>`:''}${esc(f.text)}${f.spot?`<i><strong>Spot it next time:</strong> ${esc(f.spot)}</i>`:''}</div>`;
+const decodeHtml=d=>`<div><p class="small" style="margin-bottom:8px">What the post was doing</p><div class="finds">${d.headline?`<div class="dhead">${esc(d.headline)}</div>`:''}${d.findings.map(findHtml).join('')}${d.note?`<div><b>To be fair</b>${esc(d.note)}</div>`:''}${d.question?`<div class="carry"><b>A question to carry with you</b>${esc(d.question)}</div>`:''}</div></div>`;
 const api={
   async getProfile(){if(API_BASE)return http('GET','/profile');return local.read().profile},
   async saveProfile(p){if(API_BASE)return http('PUT','/profile',p);const d=local.read();d.profile=p;local.write(d);return p},
   async listEntries(){if(API_BASE)return http('GET','/entries');return local.read().entries},
   async createEntry(e){if(API_BASE)return http('POST','/entries',e);const d=local.read();const x={...e,id:uid()};d.entries.push(x);local.write(d);return x},
   async deleteEntry(id){if(API_BASE)return http('DELETE','/entries/'+encodeURIComponent(id));const d=local.read();d.entries=d.entries.filter(x=>x.id!==id);local.write(d);return null},
-  async decodePost(url,feeling){if(API_BASE)return http('POST','/decode',{url,feeling});await new Promise(r=>setTimeout(r,900));return {findings:SAMPLE_FINDINGS,story:'I’m falling behind'}},
+  async decodePost(url,feeling){
+    if(!DECODE_URL){await new Promise(r=>setTimeout(r,900));return {findings:SAMPLE_FINDINGS,story:'I’m falling behind'}}
+    const r=await fetch(DECODE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,feeling:feeling?feeling.toLowerCase().replace(/ /g,'_'):null})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){const e=new Error('decode failed ('+r.status+')');e.userMessage=j.error;throw e}
+    const d=j.decode;
+    /* The backend returns more than a label and a line: the words it quoted
+       from the post, a tip for spotting the tactic again, and a question to keep. */
+    return {headline:d.headline,note:d.honest_note,question:d.question_to_carry,level:d.manipulation_level,
+      findings:d.tactics.map(t=>({kind:t.title,text:t.what_it_does,evidence:t.evidence,spot:t.spot_it_next_time})),
+      story:FEELING_STORY[feeling]};
+  },
   async recommendRitual(stressor){if(API_BASE)return http('POST','/ritual',{stressor});await new Promise(r=>setTimeout(r,500));return localRitual(stressor)},
   async eraseAll(){if(API_BASE)return http('DELETE','/me');try{localStorage.removeItem(LS)}catch(e){}return null}
 };
@@ -446,7 +469,7 @@ function drawReset(){
    <p>Rest it in your lap. Notice where your body tightened, without trying to fix it or judge it. You are safe in this moment.</p>
    <div class="sl"><label class="lb" for="before">How strong is the feeling right now? <b id="bv" style="color:var(--peach)">${r.before}</b></label><input id="before" type="range" min="1" max="10" value="${r.before}"><div class="ends"><span>Barely there</span><span>Overwhelming</span></div></div>
    <details class="why" ${r.url?'open':''}><summary>Add the post that did this (optional)</summary><div style="display:grid;gap:10px">
-   <input class="field" id="purl" placeholder="Paste a TikTok link" value="${esc(r.url)}" autocomplete="off" inputmode="url" enterkeyhint="next">
+   <input class="field" id="purl" placeholder="Paste a TikTok or YouTube link" value="${esc(r.url)}" autocomplete="off" inputmode="url" enterkeyhint="next">
    <div class="chips">${FEELINGS.map(f=>`<button class="chip" data-feel="${esc(f)}" aria-pressed="${r.feeling===f}">${esc(f)}</button>`).join('')}</div>
    <span class="small">We’ll show you how the post was built in step four.</span></div></details>
    ${why('p1')}</div><div class="lfoot">${btn('rnext','I’ve paused')}</div>`);
@@ -461,7 +484,7 @@ function drawReset(){
    <div class="cd" style="justify-content:space-between"><span id="bn">Round 1 of 3 · in for 4, out for 8</span><button class="lnk" id="tone">${toneOn?'Sound off':'Play a soft tone'}</button></div>
    ${why('p3')}</div><div class="lfoot">${btn('rnext','Next step')}<button class="lnk" id="rskip">Skip this step</button></div>`);runBreath()}
   if(r.s==='p4')paint(`${rtop()}<div class="lbody"><h2>Belief shift. <span class="serif">Hum softly as you breathe out.</span></h2>
-   ${r.decode?`<div><p class="small" style="margin-bottom:8px">What the post was doing</p><div class="finds">${r.decode.findings.map(f=>`<div><b>${esc(f.kind)}</b>${esc(f.text)}</div>`).join('')}</div></div>`:r.url?'<div class="cd"><div class="halo" style="width:40px;height:40px"></div>Reading the post…</div>':''}
+   ${r.decode?decodeHtml(r.decode):r.url?'<div class="cd"><div class="halo" style="width:40px;height:40px"></div>Reading the post…</div>':''}
    <p>What old story did that post wake up?</p>
    <div class="chips">${[...STORIES,...(r.story&&!STORIES.includes(r.story)?[r.story]:[])].map(x=>`<button class="chip" data-story="${esc(x)}" aria-pressed="${r.story===x}">${esc(x)}</button>`).join('')}</div>
    ${ask('storyin','Or name it in your own words','','story','enterkeyhint="next"')}
@@ -509,7 +532,7 @@ async function resetClick(b){
    case 'usetruth':r.truth=TRUTHS[r.story];r.s='p5';return drawReset();
    case 'mkanchor':r.anchor=!r.anchor;b.setAttribute('aria-checked',r.anchor);return;
    case 'rskip':case 'rnext':{
-     if(r.s==='p1'&&r.url.trim()&&!r.decode){api.decodePost(r.url.trim(),r.feeling).then(d=>{if(!run)return;r.decode=d;if(!r.story&&d.story)r.story=d.story;if(r.s==='p4')drawReset()}).catch(()=>{r.decode={findings:[{kind:'Couldn’t read this post',text:'The link didn’t load. You can still name the story it woke up below.'}]};if(r.s==='p4')drawReset()})}
+     if(r.s==='p1'&&r.url.trim()&&!r.decode){api.decodePost(r.url.trim(),r.feeling).then(d=>{if(!run)return;r.decode=d;if(!r.story&&d.story)r.story=d.story;if(r.s==='p4')drawReset()}).catch(err=>{r.decode={findings:[{kind:'Couldn’t read this post',text:(err&&err.userMessage?err.userMessage+' ':'The link didn’t load. ')+'You can still name the story it woke up below.'}]};if(r.s==='p4')drawReset()})}
      r.s=STEPS[STEPS.indexOf(r.s)+1];return drawReset()}
    case 'rfinish':return finishReset();
    case 'rhome':run=null;closeLayer();location.hash='#today';route();return;
@@ -605,7 +628,7 @@ function vJournal(){
      <div class="row"><span class="pill">Feeling ${e.before} → ${e.after}</span>${e.feeling?`<span class="pill">${esc(e.feeling)}</span>`:''}${e.joy?`<span class="pill">Joy: ${esc(e.joy)}</span>`:''}</div>
      ${e.story?`<div><span class="small">Old story</span><div class="story">${esc(e.story)}</div></div>`:''}
      <div><span class="small">What’s true</span><div class="truth">${esc(e.truth)}</div></div>
-     ${e.findings?`<div class="finds">${e.findings.map(f=>`<div><b>${esc(f.kind)}</b>${esc(f.text)}</div>`).join('')}</div>`:''}`:e.type==='ritual'?`<div><span class="small">What was stressing you</span><div style="font-size:16px">${esc(e.stressor)}</div></div><div class="truth">${esc(e.text)}</div>`:`${e.prompt?`<span class="small">${esc(e.prompt)}</span>`:''}<div style="white-space:pre-wrap;font-size:16px;line-height:1.6">${esc(e.text)}</div>`}
+     ${e.findings?`<div class="finds">${e.findings.map(findHtml).join('')}</div>`:''}`:e.type==='ritual'?`<div><span class="small">What was stressing you</span><div style="font-size:16px">${esc(e.stressor)}</div></div><div class="truth">${esc(e.text)}</div>`:`${e.prompt?`<span class="small">${esc(e.prompt)}</span>`:''}<div style="white-space:pre-wrap;font-size:16px;line-height:1.6">${esc(e.text)}</div>`}
      <div><button class="del ${delId===e.id?'sure':''}" data-del="${e.id}">${delId===e.id?'Delete for good? This can’t be undone.':'Delete this entry'}</button></div></div>`:''}</div>`).join(''):`<div class="empty"><span class="serif">${jFilter==='joy'?'No joys yet.':jFilter==='reset'?'No resets yet.':jFilter==='note'?'No journal entries yet.':jFilter==='ritual'?'No rituals yet.':'Your journal is empty.'}</span>Write above, or start a reset from Today.</div>`}</div>`;
 }
 function vProgress(){

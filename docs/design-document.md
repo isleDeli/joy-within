@@ -4,7 +4,7 @@ As of 12 December 2026
 
 ## Overview
 
-Joy Within is a web app for young adults. When a post makes them feel bad about themselves, they paste the link, see how the post was built to make them feel that way, and leave with one tiny self-love ritual.
+Joy Within is a web app for young adults. When a post makes them feel bad about themselves, it walks them through a three-minute reset: settle the body, see how the post was built to make them feel that way, and choose a kinder story.
 
 **The belief behind it.** The feed says that changing your outside will make you happy. Joy Within says the opposite: being loving and kind to yourself inside is what shows on the outside, and small repeated actions are what build it.
 
@@ -21,51 +21,61 @@ Joy Within is for young adults aged 18 to 25 who scroll a lot and compare themse
 
 ## User flow
 
-The app has six steps: a short grounding pause, then three beats: see it, turn inward, devote. The body is settled first, because a reframe is hard to take in while someone is still upset by the post.
+The app is built around a three-minute reset with five steps. The body is settled first, because a kinder story is hard to take in while someone is still upset by the post. The post decode is optional and runs in the background while the user does the body steps.
 
-1. **Paste.** The user pastes a TikTok or YouTube link, the app picks the matching scraper, and the user taps how the post made them feel: not pretty enough, not rich enough, behind in life, or left out.
-2. **Ground.** Before any analysis, a 10 to 15 second somatic reset invites the user to put the phone down or place a hand over their heart. The scrape starts in the background during this pause.
-3. **See it.** Apify scrapes the post, and an AI explains in plain language what is going on in it. While this finishes loading (a scrape took 10 to 14 seconds in tests), a slow wave moves across the screen at about 3 cm per second, and the user is invited to stroke their forearm at the same pace.
-4. **Turn inward.** The app shows a short self-compassion reframe matched to the feeling, paired with a 5-second anchor: humming softly on the exhale while reading it. It never tells them the feeling is wrong.
-5. **Devote.** The app offers one ritual under two minutes, tied to the feeling and built on soothing touch, breath and warmth instead of generic wellness tasks. They can tap to keep it.
-    - Not pretty enough: slow strokes of the face and neck while looking in a mirror.
-    - Behind in life: breathing in for 4 and out for 8 with a hand over the heart.
-    - Left out: a self-hug with warmth, such as holding a warm cup or a wrap.
-    - Not rich enough: ritual still to be written.
-6. **My rituals.** Kept rituals sit in a simple list with a running total, shown as "14 moments of self-devotion". The total never resets, so a missed day is not punished the way a broken streak would be.
+1. **Pause.** The user puts the phone down, notices where their body tightened, and rates how strong the feeling is from 1 to 10. They can paste a TikTok or YouTube link here and tap how the post made them feel: not pretty enough, not rich enough, behind in life, or left out. The scrape and decode start as soon as they move on.
+2. **Gentle touch.** Slow, light stroking at about 3 cm per second.
+3. **Warm breath.** One hand over the heart and one over the belly, breathing in for 4 and out for 8, for three rounds.
+4. **Belief shift.** If a link was pasted, the decode appears here under "What the post was doing". The user then picks or names the old story the post woke up, and writes what is true about them now, humming softly on the exhale. The story matching their chosen feeling is preselected.
+5. **Log one joy.** The user rates the feeling again and records one small joy, which can become their daily anchor.
 
-**Research basis.** The grounding, touch and counting choices draw on the founder's reading: Kerstin Uvnäs-Moberg on oxytocin and stress, Löken et al. on slow stroking touch at 1 to 10 cm per second, Ruth Feldman on bio-behavioural synchrony, and Verónica's somatic framework on pleasure and shame. These sources inform the design; the app itself has not been tested.
+Around the reset, the app has five sections:
 
-## Decode signals
+- **Today:** a greeting, the button that starts a reset, the daily anchor and the week at a glance.
+- **Find a ritual:** the user types what is stressing them and gets one of 11 founder-written rituals of two minutes or less, with crisis support shown when the wording suggests they may not be safe.
+- **Journal:** past resets (with the decode findings), joys and free-written notes.
+- **Progress:** calm days out of 60. A day counts when the user finishes a reset, writes in the journal or logs a joy.
+- **Settings:** name, triggers, anchor, reminders and erasing all data.
 
-The "see it" step shows three or four findings drawn from the scraped post.
+First-time setup takes three taps and has no login: a safety check, a trigger picker and a daily anchor.
 
-| Signal | Where it comes from | What the user sees |
-| --- | --- | --- |
-| Paid or sponsored content | Hashtags like #ad, brand tags, discount codes | "Someone was paid to make you want this." |
-| Engagement bait | Caption patterns such as "comment YES if…" | "This is designed to get reactions, not to be true." |
-| Highlight reel | The account's recent posts all showing peak moments | "You're seeing their best 1%, compared with your 100%." |
-| Emotional hooks | Scarcity, urgency, before-and-after framing | "This is built to make you feel behind." |
-| Beauty editing cues | Filter or effect tags, beauty hashtags | "This look may not exist offline." |
+**Change from the first design.** The first version of this document described six steps (paste, ground, see it, turn inward, devote, my rituals) and a count of "moments of self-devotion" that never resets. The built app merges those into the reset above and counts calm days out of 60 instead. Whether to bring back the never-resetting count is an open question.
+
+**Research basis.** The grounding, touch and counting choices draw on the founder's reading: Kerstin Uvnäs-Moberg on oxytocin and stress, Löken et al. on slow stroking touch at 1 to 10 cm per second, Ruth Feldman on bio-behavioural synchrony, and Verónica's somatic framework on pleasure and shame. Each step in the app has a short "why this helps" note. These sources inform the design; the app itself has not been tested.
+
+## The decode
+
+The decode has two aims: explain this post using its own words, and leave the user better at reading posts without the app.
+
+**What the user sees.** At the belief-shift step, the decode shows:
+
+- **A headline:** one sentence on what the post is doing.
+- **Tactics:** each has a plain title, the exact words, tag or label quoted from the post (translated if needed), what that wording is meant to do, and a "Spot it next time" tip naming the pattern to watch for in any post.
+- **To be fair:** an honest note on what is genuine, and on what the data cannot show, such as lighting or editing in the video itself.
+- **A question to carry with you:** one question the user can ask of any post, such as "Who gains if I walk away from this feeling I need to change how I look?"
+
+A post with nothing manipulative in it gets an honest "nothing here" result, with help for the comparison itself.
+
+**How it works.** The backend does this in two passes.
+
+1. Code reads facts straight off the scraped post: sponsorship labels, disclosure tags such as #ad or "Anzeige", brand mentions, discount codes, urgency wording, engagement bait, beauty effects, AI labels and whether the profile lists a business contact.
+2. Claude receives the post and those facts and returns only tactics it can back with quoted evidence. It can name nine tactics: paid promotion, engagement bait, urgency or scarcity, insecurity hook, idealised standard, appearance editing, AI-generated, social proof and aspiration selling.
 
 **What the scrapers return.** Tests on 12 December 2026 showed which signals a single post can support.
 
 - **Paid or sponsored:** TikTok returns `isSponsored`, `isAd`, `hasTikTokShopProduct` and brand mentions; a paid skincare post was flagged correctly. YouTube returns `isPaidContent` and every link in the description.
 - **Engagement bait and emotional hooks:** TikTok returns the caption and hashtags. YouTube returns the title, description and a free transcript, so it gives the AI more to read.
 - **Beauty editing cues:** TikTok returns `effectStickers` and `isAiGenerated`. YouTube has no equivalent.
-- **Highlight reel:** not available from one post. It needs a second scrape of the creator's profile, which doubles the wait, so it is outside the three-hour build.
+- **Highlight reel:** not available from one post. It needs a second scrape of the creator's profile, which doubles the wait, so it is not built.
 - **Spoken words on TikTok:** only available when the video has subtitles. AI transcription costs $0.048 per minute and stays off.
 
-## Reframes and rituals
+## Rituals and kinder stories
 
-The reframes and rituals are written by the founder, not generated. The AI picks one that matches the feeling and lightly personalises it to the post.
+The rituals and suggested truths are written by the founder, not generated.
 
-- **Amount to write:** four or five reframes and four or five rituals for each of the four feelings.
-- **Reframe:** a few sentences of self-compassion. It accepts that the user may not like what they see right now, and offers kindness anyway.
-- **Ritual:** one small action under two minutes that can be repeated daily.
-- **Keeping a ritual:** a tap adds it to "My rituals", stored in the browser, with a running total of moments of self-devotion.
-
-Example ritual for "not pretty enough" after a filtered beauty post: "Tonight, when you wash your face, name one thing your body did for you today."
+- **Rituals:** 11 rituals of two minutes or less, built on soothing touch, breath and warmth. "Find a ritual" matches what the user typed to one of them by keywords, and offers two or three alternatives.
+- **Old stories and truths:** the belief-shift step offers four old stories (I'm falling behind, I'm not enough, everyone has more than me, I'm on the outside), each with a suggested kinder truth such as "I am enough as I am today." Users can write their own.
+- **Not built:** the AI does not yet pick or adapt a ritual to the decoded post. Ritual matching is by keywords in the browser.
 
 ## What makes it different
 
@@ -84,53 +94,64 @@ Each half of Joy Within exists as a product, but a quick market scan on 12 Decem
 
 ## Tech stack
 
-Joy Within is a single web page backed by one scrape and one AI call.
+Joy Within is two static pages served by a small Node backend that does one scrape and one AI call per decode.
 
 | Part | Choice | Notes |
 | --- | --- | --- |
-| Front end | One web page (Next.js or plain HTML) | Paste box, feeling picker, three result cards, "My rituals" list |
-| Scraping | Apify Actors: [clockworks/tiktok-video-scraper](https://apify.com/clockworks/tiktok-video-scraper) for TikTok, [streamers/youtube-scraper](https://apify.com/streamers/youtube-scraper) for YouTube | Both tested on 12 December 2026 with one post each: about 13 seconds per post, $0.003 (TikTok) and $0.004 (YouTube) on the free plan |
-| Analysis | One Claude call returning structured output | Input: scraped post and chosen feeling. Output: findings, one reframe, one ritual |
-| Storage | Browser local storage | Kept rituals and the running total; no accounts |
-| Fallback | Three cached example posts as buttons | The demo works even if a live scrape fails |
+| Front end | Two self-contained HTML files in `frontend/`: a landing page and the app | No build step. Built by a teammate |
+| Backend | Node 24 with Express, in `src/` | Serves the front end and `POST /api/decode` |
+| Scraping | Apify Actors: [clockworks/tiktok-video-scraper](https://apify.com/clockworks/tiktok-video-scraper) for TikTok, [streamers/youtube-scraper](https://apify.com/streamers/youtube-scraper) for YouTube | About $0.003 to $0.004 per post and 10 to 15 seconds per scrape |
+| Analysis | One Claude call (Claude Opus 5.5) returning structured output | Input: scraped post, detected facts and chosen feeling. Output: headline, tactics, fair note, question. About 5 to 8 seconds |
+| Storage | Browser local storage | Profile, journal and progress; no accounts |
+| Fallback | Three cached example posts | Available on the test page at `/dev`; the app shows sample findings when opened without the backend |
 
-## Three-hour build
+## Build status
 
-The build covers TikTok and YouTube links and the six-step flow, in four blocks.
+As of 12 December 2026.
 
-| Time | What gets built |
+| Part | Status |
 | --- | --- |
-| 0:00 to 0:30 | The page: paste-a-link box, feeling picker and empty result cards |
-| 0:30 to 1:30 | Apify scrape for TikTok and YouTube links, then the AI analysis returning three or four findings |
-| 1:30 to 2:15 | Reframe and ritual cards, using the founder-written content |
-| 2:15 to 3:00 | "My rituals" list, three cached example posts, polish and demo practice |
+| Scrape and decode for TikTok and YouTube links | Working; a live TikTok link was tested through the app |
+| Landing page and app (reset, rituals, journal, progress, settings) | Working in the browser |
+| Decode shown inside the reset | Working |
+| "Spot it next time" tips and the question to carry | Working |
+| AI-chosen ritual matched to the decoded post | Not built |
+| Profile, journal and ritual endpoints on the backend | Not built; the app keeps these in the browser |
+| List of tactics the user has learned to spot | Not built |
+| Hosting | Not deployed; runs locally with `npm start` |
 
-The "My rituals" list adds about 30 minutes. If time runs short, it is the first thing to cut down to a single "keep" button.
+The front end's own contract, `frontend/API.md`, still describes an earlier decode shape and needs updating.
 
 ## Safety and wording
 
 Joy Within is a learning tool, not therapy, and the wording has to reflect that.
 
-- **Support line.** Every result page carries a line pointing to real support for anyone who is struggling.
 - **Feelings are never wrong.** The app does not say "looks don't matter". It says you can dislike what you see right now and still be compassionate to yourself.
-- **Founder-written content.** The AI selects and lightly adapts reframes and rituals; it does not invent advice.
-- **No blame on the creator.** The decode explains how a post works without attacking the person who made it.
-- **Minimal data.** No accounts; kept rituals stay in the user's own browser.
+- **Founder-written content.** Rituals and suggested truths are written by the founder; the AI explains the post and does not invent advice.
+- **No blame on the creator.** The decode explains how a post works without attacking the person who made it. It calls them "the creator", does not guess their gender, and does not repeat their handle.
+- **Creator contact details.** Email addresses are stripped from scraped text before it reaches the AI or the user.
+- **Crisis support.** "Get help" is reachable from every screen, and the ritual finder shows crisis support when what someone types suggests they may not be safe.
+- **Minimal data.** No accounts; the profile and journal stay in the user's own browser.
 
 ## Demo script
 
-The demo runs about 60 seconds and uses a cached example post.
+The demo runs about 90 seconds.
 
 1. Open with the problem: "Young adults see thousands of posts a day and nobody teaches them how those posts work."
-2. Click an example post and pick "not pretty enough".
-3. Walk through the "see it" card: what the post is doing and why.
-4. Show the reframe, then the ritual, and tap to keep it so it appears in "My rituals".
-5. Close with: "Media literacy tells you the post is fake. Self-compassion tells you that you were always enough."
+2. Start a reset, paste a post link and pick "not pretty enough".
+3. Move through touch and breath briefly while the decode runs in the background.
+4. At the belief shift, walk through the decode: the quoted words, the "Spot it next time" tip and the question to carry.
+5. Pick the kinder truth, log one joy, and show the reset in the journal.
+6. Close with: "Media literacy tells you the post is fake. Self-compassion tells you that you were always enough."
+
+A live decode takes about 20 seconds, so paste the link before talking through the body steps. Keep the test page at `/dev` open as a fallback; its cached examples skip the scrape.
 
 ## Later
 
 These are outside the three-hour build and belong on a "what's next" slide.
 
+- **Tactics you have learned to spot.** A list that fills in as the user meets each tactic, alongside their progress.
+- **Ritual matched to the post.** Let the AI choose from the founder-written rituals using the decode.
 - **Share menu.** Send a post to Joy Within straight from the TikTok or YouTube share button, so it is one tap from any post.
 - **Browser extension.** Flag posts as you scroll on desktop.
 - **More platforms.** Instagram.
@@ -140,7 +161,8 @@ These are outside the three-hour build and belong on a "what's next" slide.
 ## Open questions
 
 - [ ] Does the app use the word "devotee", or only "rituals"?
-- [ ] Do the three cached demo posts come from TikTok, YouTube, or both?
+- [ ] Does progress count calm days out of 60, as built, or moments of self-devotion that never reset, as first designed?
+- [ ] Should the demo use a live link or a cached example post?
 - [ ] Are the four feelings the right set: not pretty enough, not rich enough, behind in life, left out?
 - [ ] Does the hackathon have an MCP track or sponsor prize?
 - [ ] Is the name Joy Within already used by another app?

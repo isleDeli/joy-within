@@ -6,18 +6,21 @@ Joy Within is a hackathon project: a web app for young adults that connects medi
 
 ## How it works
 
-1. **Paste** a TikTok or YouTube link and tap how the post made you feel.
-2. **Ground:** a 10 to 15 second pause to settle your body before any analysis.
-3. **See it:** the app explains what the post is doing, such as a paid ad, engagement bait, or a highlight reel.
-4. **Turn inward:** a short self-compassion reframe matched to the feeling, read while humming softly on the exhale.
-5. **Devote:** one ritual under two minutes, built on soothing touch, breath and warmth, that you can keep.
-6. **My rituals:** a list of kept rituals with a running total of moments of self-devotion that never resets.
+The app is built around a three-minute reset.
+
+1. **Pause:** put the phone down and rate the feeling. Optionally paste a TikTok or YouTube link and tap how the post made you feel.
+2. **Gentle touch:** slow, light stroking to settle the body.
+3. **Warm breath:** hands on heart and belly, in for 4 and out for 8.
+4. **Belief shift:** see what the post was doing, in its own quoted words, with a tip for spotting each tactic next time and one question to carry with you. Then name the old story it woke up and write what is true about you.
+5. **Log one joy:** rate the feeling again and record one small joy.
+
+Around the reset there is a ritual finder, a journal, and a progress view of calm days.
 
 ## Status
 
-The backend works: it scrapes a TikTok or YouTube link and decodes the post. There is no front end yet, and the reframe and ritual steps are not built.
+Working locally: the landing page, the app, and the scrape and decode of a pasted TikTok or YouTube link inside the reset. The app keeps the profile, journal and rituals in the browser; the backend only does the decode. It is not deployed yet.
 
-## Run the backend
+## Run it
 
 Needs Node 24 or later.
 
@@ -34,6 +37,8 @@ Fill in `APIFY_TOKEN` and `ANTHROPIC_API_KEY` in `.env`, then:
 ```bash
 npm start
 ```
+
+Then open http://localhost:3000 for the landing page and http://localhost:3000/app.html for the app. Inside the app's reset, a pasted TikTok or YouTube link is scraped and decoded by this backend; everything else the app saves stays in the browser. A plain page for testing the API alone is at http://localhost:3000/dev.
 
 | Request | What it does |
 | --- | --- |
@@ -55,15 +60,19 @@ Replace the example id with a real link to scrape live. Add `--scrape-only` to s
 1. `src/scrape.js` picks the Apify Actor from the link and runs it.
 2. `src/normalize.js` turns the result into one post shape for both platforms.
 3. `src/signals.js` reads facts straight off the post: sponsorship labels, disclosure tags, discount codes, urgency wording, engagement bait, beauty effects.
-4. `src/decode.js` sends the post and those signals to Claude, which returns the tactics it can back with quoted evidence. A post with nothing manipulative in it gets an honest "nothing here" result.
+4. `src/decode.js` sends the post and those signals to Claude, which returns the tactics it can back with quoted evidence, a "spot it next time" tip for each, and one question to carry. A post with nothing manipulative in it gets an honest "nothing here" result.
+
+Email addresses are stripped from scraped text, and the decode does not repeat the creator's handle.
 
 ## Documents
 
-- [Design document](docs/design-document.md): audience, user flow, decode signals, tech stack, three-hour build plan, safety, demo script, and open questions.
+- [Design document](docs/design-document.md): audience, user flow, the decode, tech stack, build status, safety, demo script, and open questions.
+- [Front end notes](frontend/README.md) and [changelog](frontend/CHANGELOG.md).
 
-## Planned stack
+## Stack
 
-- One web page (Next.js or plain HTML)
-- Apify for scraping the post: `clockworks/tiktok-video-scraper` for TikTok and `streamers/youtube-scraper` for YouTube, both tested
-- Claude for the analysis
-- Browser local storage for kept rituals
+- Front end: two self-contained HTML files in `frontend/`, served by the backend
+- Backend: Node and Express in `src/`
+- Apify for scraping the post: `clockworks/tiktok-video-scraper` for TikTok and `streamers/youtube-scraper` for YouTube
+- Claude for the decode
+- Browser local storage for the profile, journal and progress
