@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Joy Within results</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f7f1e8;color:#1b1a2e}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 8px}
+p{margin:6px 0}.muted{color:#6a6678;font-size:14px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+input,select,button{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid #cfc6b8;background:#fff}
+input[type=password]{flex:1;min-width:200px}
+button{background:#1b1a2e;color:#fff;border-color:#1b1a2e;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:#fff;border-radius:14px;padding:14px}.tile b{display:block;font-size:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #eee6da;font-size:14px;white-space:nowrap}
+td.note{white-space:normal;min-width:260px}
+th{background:#efe7da}
+#msg{color:#a3392b}
+</style>
+</head>
+<body>
+<main>
+<h1>Joy Within results</h1>
+<p class="muted">Private page. Anonymous counts and the feedback people chose to send. No names, no post links, nothing people wrote in a reset.</p>
+<form id="f">
+  <label class="muted" for="k" style="width:100%">Your results key (the INSIGHTS_KEY you set)</label>
+  <input id="k" type="password" autocomplete="off" required>
+  <select id="d" aria-label="Period"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>
+  <button>Show</button>
+</form>
+<p id="msg" role="alert"></p>
+<div id="out"></div>
+</main>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STEPS=[['visit','Visited the landing page'],['app_open','Opened the app'],['reset_started','Started a reset'],['reset_finished','Finished a reset'],['decode_ok','Posts decoded'],['decode_failed','Decodes that failed']];
+const HELP={yes:'Yes',a_little:'A little',no:'Not really'};
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${head[i]==='Note'?' class="note"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">Nothing yet.</td></tr>`}</table></div>`;
+document.getElementById('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=document.getElementById('msg'),out=document.getElementById('out');msg.textContent='';out.innerHTML='';
+  let r,j;
+  try{r=await fetch('/api/insights?days='+document.getElementById('d').value,{headers:{Authorization:'Bearer '+document.getElementById('k').value}});j=await r.json()}
+  catch(err){msg.textContent='Could not reach the server.';return}
+  if(!r.ok){msg.textContent=j.error||'Something went wrong.';return}
+  const t=j.totals,fbTotal=j.feedback.yes+j.feedback.a_little+j.feedback.no,s=j.shift;
+  out.innerHTML=`
+  <h2>Last ${j.days} days</h2>
+  <div class="tiles">${STEPS.map(([k,l])=>`<div class="tile"><b>${t[k]||0}</b>${l}</div>`).join('')}</div>
+  <h2>Did the reset settle people?</h2>
+  <p>${s.resets?`Of ${s.resets} finished resets: ${s.settled} felt calmer, ${s.same} felt the same, ${s.stirred} felt more stirred up. Average change: ${j.averageShift} points on the 1 to 10 scale.`:'No finished resets yet.'}</p>
+  <h2>Where people came from</h2>
+  <p class="muted">“direct” means the link had no ?from= label. Share links like /?from=nosurf to see each place separately.</p>
+  ${table(['From','Visited','Opened app','Started reset','Finished reset'],Object.entries(j.bySource).sort((a,b)=>(b[1].visit||0)-(a[1].visit||0)).map(([k,v])=>[k,v.visit||0,v.app_open||0,v.reset_started||0,v.reset_finished||0]))}
+  <h2>“Did this help?”</h2>
+  <p>${fbTotal?Object.entries(HELP).map(([k,l])=>`${l}: ${j.feedback[k]||0}`).join(' · '):'No answers yet.'}</p>
+  ${table(['Date','Answer','From','Before','After','Note'],j.notes.map(n=>[n.date,HELP[n.helped]||n.helped,n.from,n.before,n.after,n.note]))}
+  <h2>Day by day</h2>
+  ${table(['Date',...STEPS.map(x=>x[1])],j.byDay.map(d=>[d.date,...STEPS.map(([k])=>d.counts[k]||0)]))}`;
+});
+</script>
+</body>
+</html>

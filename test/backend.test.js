@@ -86,7 +86,9 @@ test('signals catch discount codes, urgency, bait and beauty filters', () => {
 test('the API validates input and returns a decode for an example', async (t) => {
   const fakeDecode = async (post, { feeling }) => ({ headline: `decoded ${post.platform}`, feeling });
   const fakeScrape = async () => { throw new ScrapeError('nope', { status: 404 }); };
-  const server = createApp({ scrape: fakeScrape, decode: fakeDecode }).listen(0);
+  // An in-memory store, so tests never write to the real usage counts.
+  const { memoryStore } = await import('../src/insights.js');
+  const server = createApp({ scrape: fakeScrape, decode: fakeDecode, insightsStore: memoryStore() }).listen(0);
   t.after(() => server.close());
   const base = `http://localhost:${server.address().port}`;
   const post = (body) => fetch(`${base}/api/decode`, {
@@ -110,4 +112,72 @@ test('the API validates input and returns a decode for an example', async (t) =>
 
   const examples = await (await fetch(`${base}/api/examples`)).json();
   assert.equal(examples.length, (await listExamples()).length);
+});
+
+test('insights: events, feedback and the private summary', async () => {
+  const { memoryStore, recordEvent, recordFeedback, readInsights, recordDecode, decodeLimitReached } = await import('../src/insights.js');
+  const store = memoryStore();
+  const now = new Date('2026-12-14T10:00:00Z');
+  const at = { now };
+
+  assert.equal((await recordEvent({ name: 'visit', from: 'NoSurf' }, store, at)).status, 200);
+  assert.equal((await recordEvent({ name: 'reset_started', from: 'nosurf' }, store, at)).status, 200);
+  assert.equal((await recordEvent({ name: 'reset_finished', from: 'nosurf', before: 7, after: 4 }, store, at)).status, 200);
+  assert.equal((await recordEvent({ name: 'reset_finished', from: 'https://evil.example/?x', before: 5, after: 6 }, store, at)).status, 200);
+  assert.equal((await recordEvent({ name: 'made_up' }, store, at)).status, 400);
+
+  const id = '3f2b8c1e-0d4a-4b6f-9a1c-2e5d7f8a9b0c';
+  assert.equal((await recordFeedback({ id, helped: 'yes' }, store, at)).status, 200);
+  // The same id again replaces the first record; the email is stripped.
+  assert.equal((await recordFeedback({ id, helped: 'yes', note: 'It helped. Write to me at someone@example.com', before: 7, after: 4 }, store, at)).status, 200);
+  assert.equal((await recordFeedback({ id, helped: 'maybe' }, store, at)).status, 400);
+  assert.equal((await recordFeedback({ id: 'not-an-id', helped: 'no' }, store, at)).status, 400);
+
+  await recordDecode(store, true, at);
+  await recordDecode(store, false, at);
+  assert.equal(await decodeLimitReached(store, { now, limit: 3 }), false);
+  assert.equal(await decodeLimitReached(store, { now, limit: 2 }), true);
+
+  // Switched off without a key, refused with the wrong one.
+  assert.equal((await readInsights({ authorization: 'Bearer x' }, store, { now, key: '' })).status, 503);
+  assert.equal((await readInsights({ authorization: 'Bearer wrong' }, store, { now, key: 'right-key' })).status, 401);
+
+  const { status, body } = await readInsights({ authorization: 'Bearer right-key', days: 7 }, store, { now, key: 'right-key' });
+  assert.equal(status, 200);
+  assert.deepEqual(body.totals, { visit: 1, reset_started: 1, reset_finished: 2, decode_ok: 1, decode_failed: 1 });
+  assert.deepEqual(body.bySource.nosurf, { visit: 1, reset_started: 1, reset_finished: 1 });
+  assert.deepEqual(body.bySource.direct, { reset_finished: 1 });
+  assert.deepEqual(body.shift, { resets: 2, settled: 1, same: 0, stirred: 1 });
+  assert.equal(body.averageShift, 1);
+  assert.deepEqual(body.feedback, { yes: 1, a_little: 0, no: 0 });
+  assert.equal(body.notes.length, 1);
+  assert.equal(body.notes[0].note, 'It helped. Write to me at [email removed]');
+});
+
+test('server: a visitor is slowed down after 4 live decodes, and the daily ceiling holds', async () => {
+  const { memoryStore, recordDecode } = await import('../src/insights.js');
+  const { createApp } = await import('../src/server.js');
+  const fakes = { scrape: async () => ({ platform: 'tiktok' }), decode: async () => ({ headline: 'ok' }) };
+  const post = (port, body) => fetch(`http://127.0.0.1:${port}/api/decode`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+  let server = createApp({ ...fakes, insightsStore: memoryStore() }).listen(0);
+  try {
+    const { port } = server.address();
+    const statuses = [];
+    for (let i = 0; i < 5; i += 1) statuses.push((await post(port, { url: 'https://www.tiktok.com/@a/video/1' })).status);
+    assert.deepEqual(statuses, [200, 200, 200, 200, 429]);
+  } finally {
+    server.close();
+  }
+
+  const full = memoryStore();
+  for (let i = 0; i < 150; i += 1) await recordDecode(full, true);
+  server = createApp({ ...fakes, insightsStore: full }).listen(0);
+  try {
+    const response = await post(server.address().port, { url: 'https://www.tiktok.com/@a/video/1' });
+    assert.equal(response.status, 429);
+    assert.match((await response.json()).error, /back tomorrow/);
+  } finally {
+    server.close();
+  }
 });

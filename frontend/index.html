@@ -325,7 +325,7 @@ a{color:inherit}
 <li><b>Progress</b>60 calm days, and how much each reset settled you.</li>
 </ul>
 <a class="btn btn-light" href="app.html">Open Joy Within<span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
-<p class="small" style="margin-top:14px">No account needed to start. Your data stays on your device.</p>
+<p class="small" style="margin-top:14px">No account needed to start. Your journal stays on your device.</p>
 </div>
 <div class="shell rv"><div class="core"><div class="shot" role="img" aria-label="The Joy Within dashboard: a greeting over the clouds photo, a start-a-reset button, a 60-day ring and today’s joy anchor"></div></div></div>
 </div>
@@ -377,6 +377,15 @@ footer p{margin:0;max-width:520px;font-size:14px;color:var(--mute)}
 </footer>
 </div>
 
+<script>
+/* Anonymous visit count. Only the ?from= label of the link the person followed
+   is sent, and nothing at all when the browser's "Do Not Track" is on. */
+try{
+  const f=new URLSearchParams(location.search).get('from');
+  if(f&&/^[a-z0-9_-]{1,24}$/i.test(f))localStorage.setItem('joywithin.from',f.toLowerCase());
+  if(location.protocol!=='file:'&&navigator.doNotTrack!=='1')fetch('/api/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'visit',from:localStorage.getItem('joywithin.from')||''}),keepalive:true}).catch(()=>{});
+}catch(e){}
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
