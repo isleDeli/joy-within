@@ -4,9 +4,18 @@ import express from 'express';
 import { decodePost, FEELINGS } from './decode.js';
 import { getExample, listExamples } from './examples.js';
 import { handleDecode } from './handle-decode.js';
+import {
+  DECODE_LIMIT_MESSAGE,
+  decodeLimitReached,
+  fileStore,
+  readInsights,
+  recordDecode,
+  recordEvent,
+  recordFeedback,
+} from './insights.js';
 import { scrapePost } from './scrape.js';
 
-export function createApp({ scrape = scrapePost, decode = decodePost } = {}) {
+export function createApp({ scrape = scrapePost, decode = decodePost, insightsStore, insightsKey } = {}) {
   const app = express();
   app.use(express.json({ limit: '10kb' }));
   // The landing page and web app at /, and a plain page for testing the API at /dev.
@@ -32,9 +41,44 @@ export function createApp({ scrape = scrapePost, decode = decodePost } = {}) {
 
   // Body: { url } for a live post or { exampleId } for a cached one, plus an
   // optional { feeling }. Returns the normalised post and its decode.
+  // Live decodes cost money, so each visitor gets 4 every 3 minutes and there
+  // is a ceiling per day across everyone. Example posts are not limited.
+  const store = insightsStore ?? fileStore(path.join(root, 'data', 'insights.json'));
+  const recent = new Map();
+  const tooFast = (ip) => {
+    const cutoff = Date.now() - 180_000;
+    const times = (recent.get(ip) ?? []).filter((time) => time > cutoff);
+    if (times.length >= 4) return true;
+    recent.set(ip, [...times, Date.now()]);
+    return false;
+  };
   app.post('/api/decode', async (req, res) => {
+    const live = Boolean(req.body?.url);
+    if (live && tooFast(req.ip)) {
+      return res.status(429).json({ error: 'That is a lot of posts in a few minutes. Take a breath and try again shortly.' });
+    }
+    if (live && (await decodeLimitReached(store))) return res.status(429).json({ error: DECODE_LIMIT_MESSAGE });
     const { status, body } = await handleDecode(req.body, { scrape, decode, getExample });
+    if (live && status !== 400) await recordDecode(store, status === 200);
     res.status(status).json(body);
+  });
+
+  // Anonymous usage counts and feedback (see src/insights.js for what is kept).
+  app.post('/api/event', async (req, res) => {
+    const { status, body } = await recordEvent(req.body, store);
+    res.status(status).json(body);
+  });
+  app.post('/api/feedback', async (req, res) => {
+    const { status, body } = await recordFeedback(req.body, store);
+    res.status(status).json(body);
+  });
+  app.get('/api/insights', async (req, res) => {
+    const { status, body } = await readInsights(
+      { authorization: req.get('authorization'), days: req.query.days },
+      store,
+      insightsKey ? { key: insightsKey } : {},
+    );
+    res.set('Cache-Control', 'no-store').status(status).json(body);
   });
 
   return app;
